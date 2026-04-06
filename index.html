@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hand Cricket</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- SETUP SCREEN -->
+  <div id="setup-screen" class="screen active">
+    <div class="setup-container">
+      <div class="logo">
+        <svg class="stumps-icon" viewBox="0 0 80 100" width="60" height="75">
+          <rect x="15" y="10" width="6" height="80" rx="2" fill="#d4a843"/>
+          <rect x="37" y="10" width="6" height="80" rx="2" fill="#d4a843"/>
+          <rect x="59" y="10" width="6" height="80" rx="2" fill="#d4a843"/>
+          <rect x="13" y="8" width="24" height="5" rx="2" fill="#e8b84b"/>
+          <rect x="43" y="8" width="24" height="5" rx="2" fill="#e8b84b"/>
+        </svg>
+        <h1>Hand Cricket</h1>
+      </div>
+      <p class="tagline">A duel of fingers, nerve and luck</p>
+
+      <div class="rules-card">
+        <div class="rules-title">How to play</div>
+        <ul>
+          <li>Each ball, you and the AI both pick <b>0, 1, 2, 4 or 6</b>.</li>
+          <li>If picks <b>differ</b>, the batter scores their pick.</li>
+          <li>If picks <b>match</b>, the batter is <span class="rule-out">OUT</span>.</li>
+          <li><b>0 is defense</b> &mdash; the batter never gets out on a 0.</li>
+          <li>You bat first. Then defend your total as the bowler.</li>
+        </ul>
+      </div>
+
+      <div class="name-inputs">
+        <div class="input-group">
+          <label for="player-name">Your Name</label>
+          <input type="text" id="player-name" placeholder="Player" maxlength="15">
+        </div>
+      </div>
+      <button id="start-btn" class="btn btn-primary">Start Match</button>
+    </div>
+  </div>
+
+  <!-- GAME SCREEN -->
+  <div id="game-screen" class="screen">
+
+    <!-- Header -->
+    <header class="header">
+      <svg class="stumps-icon-small" viewBox="0 0 80 100" width="24" height="30">
+        <rect x="15" y="10" width="6" height="80" rx="2" fill="#d4a843"/>
+        <rect x="37" y="10" width="6" height="80" rx="2" fill="#d4a843"/>
+        <rect x="59" y="10" width="6" height="80" rx="2" fill="#d4a843"/>
+        <rect x="13" y="8" width="24" height="5" rx="2" fill="#e8b84b"/>
+        <rect x="43" y="8" width="24" height="5" rx="2" fill="#e8b84b"/>
+      </svg>
+      <span class="header-title">Hand Cricket</span>
+      <div class="innings-badge" id="innings-badge">1st Innings</div>
+    </header>
+
+    <!-- Scoreboard -->
+    <div class="scoreboard">
+      <div class="player-card active" id="player-card">
+        <div class="player-name" id="player-display-name">You</div>
+        <div class="player-score" id="player-score">0</div>
+        <div class="player-meta">
+          <span><span id="player-balls">0</span> balls</span>
+          <span class="player-status" id="player-status">Batting</span>
+        </div>
+      </div>
+      <div class="vs-divider">vs</div>
+      <div class="player-card" id="ai-card">
+        <div class="player-name">AI</div>
+        <div class="player-score" id="ai-score">0</div>
+        <div class="player-meta">
+          <span><span id="ai-balls">0</span> balls</span>
+          <span class="player-status" id="ai-status">Bowling</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Target Banner -->
+    <div class="target-banner hidden" id="target-banner">
+      <span class="target-label">TARGET</span>
+      <span class="target-score" id="target-score">0</span>
+      <span class="target-need" id="target-need">Need 0 to win</span>
+    </div>
+
+    <!-- Chase Progress Bar -->
+    <div class="chase-bar-container hidden" id="chase-bar-container">
+      <div class="chase-bar" id="chase-bar"></div>
+    </div>
+
+    <!-- Role prompt -->
+    <div class="role-prompt" id="role-prompt">Pick a number to bat</div>
+
+    <!-- Duel Panel -->
+    <div class="duel-panel" id="duel-panel">
+      <div class="duel-side">
+        <div class="duel-label" id="left-label">You</div>
+        <div class="hand-circle" id="player-hand">
+          <span class="hand-text" id="player-hand-text">?</span>
+        </div>
+      </div>
+      <div class="duel-vs">VS</div>
+      <div class="duel-side">
+        <div class="duel-label" id="right-label">AI</div>
+        <div class="hand-circle" id="ai-hand">
+          <span class="hand-text" id="ai-hand-text">?</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Choice Buttons -->
+    <div class="choices" id="choices">
+      <button class="choice-btn choice-0" data-pick="0">0</button>
+      <button class="choice-btn choice-1" data-pick="1">1</button>
+      <button class="choice-btn choice-2" data-pick="2">2</button>
+      <button class="choice-btn choice-4" data-pick="4">4</button>
+      <button class="choice-btn choice-6" data-pick="6">6</button>
+    </div>
+
+    <!-- Ball History -->
+    <div class="history-block">
+      <div class="history-label">This innings</div>
+      <div class="ball-history" id="ball-history"></div>
+    </div>
+
+    <!-- Commentary -->
+    <div class="commentary" id="commentary">
+      Pick a number to begin the innings!
+    </div>
+  </div>
+
+  <!-- INNINGS BREAK OVERLAY -->
+  <div class="overlay hidden" id="innings-break">
+    <div class="overlay-content">
+      <div class="overlay-icon">🏏</div>
+      <h2>Innings Break</h2>
+      <p id="innings-summary"></p>
+      <p class="target-announce" id="target-announce"></p>
+      <button class="btn btn-primary" id="continue-btn">Start 2nd Innings</button>
+    </div>
+  </div>
+
+  <!-- RESULT OVERLAY -->
+  <div class="overlay hidden" id="result-overlay">
+    <div class="overlay-content result">
+      <div class="result-icon" id="result-icon">🏆</div>
+      <h2 id="result-title">Match Over</h2>
+      <p id="result-summary"></p>
+      <div class="final-scores">
+        <div class="final-score-card" id="final-player-card">
+          <div class="final-name" id="final-player-name">You</div>
+          <div class="final-runs" id="final-player-score">0</div>
+        </div>
+        <div class="final-score-card" id="final-ai-card">
+          <div class="final-name">AI</div>
+          <div class="final-runs" id="final-ai-score">0</div>
+        </div>
+      </div>
+      <button class="btn btn-primary" id="new-game-btn">New Match</button>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
